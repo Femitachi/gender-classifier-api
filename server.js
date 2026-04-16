@@ -1,5 +1,6 @@
 import express from "express"
 import cors from "cors";
+import fetch from "node-fetch";
 
 //express app
 const app = express()
@@ -10,19 +11,13 @@ app.use(cors());
 //get endpoint
 app.get('/api/classify', async (req, res) =>{
         
-    let result = null
+    let data = null
     const name = req.query.name;
 
     if(name === undefined){
         return res.status(400).json({
             status: "error",
             message: "Missing name parameter"
-        });
-    }
-    else if(typeof name !== 'string'){
-        return res.status(422).json({
-            status: "error",
-            message: "Name must be a non-empty string"
         });
     }
     else if(name.trim() === ""){
@@ -35,7 +30,7 @@ app.get('/api/classify', async (req, res) =>{
     try{
         const response = await fetch(`https://api.genderize.io/?name=${name}`);
         const data = await response.json();
-        const processed_at = new Date().toISOString();
+        
 
         if(data.gender == null || data.count == 0){
             console.log("No prediction available for the provided name"); 
@@ -50,7 +45,7 @@ app.get('/api/classify', async (req, res) =>{
         
         return res.json({
             "status" : "success",
-            result : {
+            data : {
                 name : name,
                 probability: data.probability,
                 gender: data.gender,
